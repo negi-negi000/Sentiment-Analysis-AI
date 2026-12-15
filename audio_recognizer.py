@@ -7,7 +7,6 @@ import queue
 import time
 import os
 
-# MKL / OpenMP によるメモリ不足（mkl_malloc）を防ぐためスレッド数を制限
 os.environ["OMP_NUM_THREADS"] = "2"
 os.environ["MKL_NUM_THREADS"] = "2"
 
@@ -42,10 +41,8 @@ class AudioRecognizer:
         except Exception as e:
             print(f"[AudioRecognizer]: マイクオープンエラー: {e}")
 
-        # === Whisper モデリング初期化 ===
         self.whisper_model = None
         
-        # 1. まず安全な CPU モードで初期化を試みる（スレッド数と計算精度を制限してメモリ確保）
         try:
             print(f"[Whisper]: CPU モード ('{model_size}', int8, cpu_threads=2) で起動中...")
             self.whisper_model = WhisperModel(
@@ -149,7 +146,6 @@ class AudioRecognizer:
                 pass
 
     def _streaming_transcribe_loop(self):
-        """0.3秒サイクルで直近のバッファ音声を即時推論（字幕ストリーミング＋感情解析）"""
         min_bytes_to_process = int(self.rate * self.channels * 2 * 0.8)
 
         while self.is_running:
