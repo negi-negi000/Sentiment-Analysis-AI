@@ -70,7 +70,6 @@ class TextAnalyzer:
         ),
     }
 
-    # --- [追加] dynamic_agent.py の Self-Reflection 用メモリ初期化 ---
     self.system_prompts_file = "system_prompts.json"
     self.prompt_lock = threading.Lock()
     self._init_memory_files()
@@ -79,7 +78,6 @@ class TextAnalyzer:
     self.load_csv_dictionary(csv_path)
 
   def _init_memory_files(self):
-    """[dynamic_agent.pyより移植] 感情別プロンプト記憶ファイルの初期化"""
     if not os.path.exists(self.system_prompts_file):
       default_system_prompts = {
           "Neutral": {
@@ -112,14 +110,12 @@ class TextAnalyzer:
         json.dump(default_system_prompts, f, ensure_ascii=False, indent=2)
 
   def _extract_json(self, response_text: str):
-    """[dynamic_agent.pyより移植] 応答テキストからJSONを安全に抽出"""
     match = re.search(r'\{.*\}', response_text, re.DOTALL)
     if match:
       return json.loads(match.group(0))
     return json.loads(response_text)
 
   def _set_api_key_env(self, model_name, api_key):
-    """モデルの種類に応じて自動で対応する環境変数にAPIキーをセット"""
     if "gemini" in model_name:
       os.environ["GEMINI_API_KEY"] = api_key
     elif "gpt" in model_name or "openai" in model_name:
@@ -132,7 +128,6 @@ class TextAnalyzer:
       self.current_mode = mode
 
   def set_custom_prompt(self, prompt_text):
-    """カスタムプロンプトを動的に書き換える"""
     if prompt_text.strip():
       self.prompts["custom"] = prompt_text
       print("カスタムプロンプトを更新しました。")
@@ -157,7 +152,6 @@ class TextAnalyzer:
       speech_rate="普通",
       voice_intensity="なし",
   ):
-    """非同期で解析処理を実行（音響特徴の入力に対応）"""
     if self.is_processing or not text.strip():
       return
     self.last_text = text
@@ -334,7 +328,6 @@ class TextAnalyzer:
               "advice", "順調なコミュニケーションです。"
           )
 
-          # --- [移植] Stage 3: Self-Reflection によるプロンプト自動更新（バックグラウンド実行） ---
           merged_config = dict(current_config)
           merged_config["evaluation_rules"] = combined_rules
           threading.Thread(
@@ -364,7 +357,6 @@ class TextAnalyzer:
       asr_advice: str,
       max_rules: int = 5,
   ):
-    """[dynamic_agent.pyより移植] 音声認識テキストと応答を自己評価し、system_prompts.json を自動更新"""
     rules_str = "\n".join([f"- {r}" for r in current_config.get("evaluation_rules", [])])
 
     prompt = f"""[Role]
