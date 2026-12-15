@@ -1,17 +1,11 @@
 import os
 import sys
 
-# ==============================================================================
-# 【最優先】PyInstaller実行環境時の OpenCV haarcascades パス強制上書き
-# （DeepFace や cv2 の本格的な読み込みより前に実行する必要があります）
-# ==============================================================================
 if getattr(sys, 'frozen', False):
     base_dir = getattr(sys, '_MEIPASS', os.path.dirname(sys.executable))
     
-    # 展開先の cv2/data 絶対パスを作成
     cv2_data_dir = os.path.join(base_dir, 'cv2', 'data') + os.sep
     
-    # C++コア層とPythonモジュールの両方にカスケードパスを適用
     os.environ['OPENCV_HAAR_CASCADES'] = cv2_data_dir
     try:
         import cv2
@@ -19,7 +13,6 @@ if getattr(sys, 'frozen', False):
     except Exception:
         pass
 
-    # DeepFace のホームディレクトリ設定
     bundled_deepface = os.path.join(base_dir, '.deepface')
     if os.path.exists(bundled_deepface):
         os.environ['DEEPFACE_HOME'] = base_dir
@@ -59,7 +52,6 @@ from text_analyzer import TextAnalyzer
 from audio_recognizer import AudioRecognizer
 
 MIC_ID = 1
-# detector_backend を opencv に変更（PyInstallerで最もトラブルが少ない）
 DETECTOR_BACKEND = 'ssd'
 LOG_FILE = "log_history.csv"
 
@@ -225,7 +217,6 @@ def main():
     window_name = "Emotion AI Analytics Dashboard"
     cv2.namedWindow(window_name, cv2.WINDOW_AUTOSIZE)
 
-    # 初回呼び出しエラーログの重複出力を防ぐフラグ
     deepface_error_printed = False
 
     while True:
@@ -256,11 +247,9 @@ def main():
                 w_box = reg.get('w', 0)
                 h_box = reg.get('h', 0)
 
-                # 画面全体(0,0,w,h) または 極小領域を除外
                 is_full_frame = (reg.get('x', 0) == 0 and reg.get('y', 0) == 0 and w_box >= frame_w - 20)
-                is_valid_size = (w_box > 50 and h_box > 50)  # 少し大きめ（50px以上）に制限
+                is_valid_size = (w_box > 50 and h_box > 50)
 
-                # 人間の顔らしいアスペクト比（極端に細長い四角形を除外）
                 aspect_ratio = h_box / float(w_box) if w_box > 0 else 0
                 is_face_shape = 0.6 < aspect_ratio < 2.0
 
